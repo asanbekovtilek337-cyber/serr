@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Аркадий Волков — Back - end разработчик</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+ :root { --bg: #130f26;
+    --bg-panel: #1f1a3a;
+    --line: rgba(186, 163, 255, 0.15);
+    --gold: #e0aaff;
+    --teal: #c77dff;
+    --text: #f3efff;
+    --muted: #9d8df1;
+    --radius: 18px; }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family:'Inter', system-ui, sans-serif;
+    line-height:1.55;
+    overflow-x:hidden;
+  }
+
+  h1,h2,h3{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    letter-spacing:-0.01em;
+  }
+
+  a{ color:inherit; text-decoration:none; }
+
+  ::selection{ background: var(--gold); color:#12201f; }
+
+  /* ---------- ФОН: тонкая текстура + свечение ---------- */
+  .glow{
+    position:fixed;
+    top:-20%; left:50%;
+    width:900px; height:900px;
+    transform:translateX(-50%);
+    background: radial-gradient(circle, rgba(79,209,197,0.14), transparent 60%);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  .noise{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    opacity:0.04;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    pointer-events:none;
+  }
+
+  header, main, footer{ position:relative; z-index:1; }
+
+  /* ---------- HEADER / NAV ---------- */
+  nav{
+    max-width:1040px;
+    margin:0 auto;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:28px 24px;
+    font-size:14px;
+  }
+
+  nav .mark{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:18px;
+    letter-spacing:0.02em;
+  }
+
+  nav .mark span{ color: var(--gold); }
+
+  nav ul{
+    list-style:none;
+    display:flex;
+    gap:28px;
+  }
+
+  nav ul a{
+    color: var(--muted);
+    transition: color 0.25s ease;
+  }
+  nav ul a:hover{ color: var(--text); }
+
+  /* ---------- HERO: ПЕРЕВОРАЧИВАЮЩАЯСЯ ВИЗИТКА ---------- */
+  .hero{
+    max-width:1040px;
+    margin:40px auto 0;
+    padding:20px 24px 80px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:60px;
+    align-items:center;
+  }
+
+  .hero-text .eyebrow{
+    display:inline-block;
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color: var(--teal);
+    border:1px solid rgba(79,209,197,0.35);
+    padding:5px 12px;
+    border-radius:999px;
+    margin-bottom:20px;
+  }
+
+  .hero-text h1{
+    font-size:44px;
+    line-height:1.12;
+    margin-bottom:16px;
+  }
+
+  .hero-text p{
+    color: var(--muted);
+    font-size:16px;
+    max-width:420px;
+    margin-bottom:26px;
+  }
+
+  .hero-text .hint{
+    font-size:13px;
+    color: var(--muted);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+
+  .hero-text .hint svg{ animation: point 1.6s ease-in-out infinite; }
+
+  @keyframes point{
+    0%,100%{ transform: translateX(0); }
+    50%{ transform: translateX(5px); }
+  }
+
+  /* Карточка-визитка с 3D-переворотом */
+  .card-scene{
+    perspective:1400px;
+    width:100%;
+    max-width:380px;
+    margin:0 auto;
+  }
+
+  .biz-card{
+    position:relative;
+    width:100%;
+    aspect-ratio: 16/10;
+    transform-style:preserve-3d;
+    transition: transform 0.8s cubic-bezier(.2,.85,.3,1);
+    cursor:pointer;
+  }
+
+  .biz-card.flipped{
+    transform: rotateY(180deg);
+  }
+
+  .biz-card .face{
+    position:absolute;
+    inset:0;
+    border-radius:var(--radius);
+    backface-visibility:hidden;
+    border:1px solid var(--line);
+    padding:28px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+  }
+
+  .biz-card .front{
+    background: linear-gradient(155deg, #16302d, #0f1c1c 70%);
+  }
+
+  .biz-card .front::after{
+    content:"";
+    position:absolute;
+    right:-40px; top:-40px;
+    width:160px; height:160px;
+    border-radius:50%;
+    background: radial-gradient(circle, rgba(212,169,74,0.25), transparent 70%);
+  }
+
+  .biz-card .back{
+    background: linear-gradient(155deg, #0f2422, #0a1615 70%);
+    transform: rotateY(180deg);
+  }
+
+  .biz-card .top-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+  }
+
+  .biz-card .chip{
+    width:38px; height:28px;
+    border-radius:6px;
+    background: linear-gradient(135deg, var(--gold), #f3d998);
+  }
+
+  .biz-card .name{
+    font-family:'Fraunces', serif;
+    font-size:22px;
+    font-weight:600;
+  }
+
+  .biz-card .role{
+    font-size:13px;
+    color: var(--muted);
+    margin-top:2px;
+  }
+
+  .biz-card .contact-line{
+    font-size:13px;
+    color: var(--muted);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:8px;
+  }
+
+  .biz-card .contact-line b{
+    color: var(--text);
+    font-weight:500;
+  }
+
+  .biz-card .flip-hint{
+    font-size:11px;
+    color: var(--muted);
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+  }
+
+  /* ---------- РАЗДЕЛЫ ---------- */
+  section{
+    max-width:1040px;
+    margin:0 auto;
+    padding:70px 24px;
+    border-top:1px solid var(--line);
+  }
+
+  .section-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-bottom:40px;
+    gap:20px;
+    flex-wrap:wrap;
+  }
+
+  .section-head h2{
+    font-size:30px;
+  }
+
+  .section-head .note{
+    color: var(--muted);
+    font-size:14px;
+    max-width:280px;
+    text-align:right;
+  }
+
+  /* reveal-анимация при скролле */
+  .reveal{
+    opacity:0;
+    transform: translateY(24px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.in{
+    opacity:1;
+    transform:none;
+  }
+
+  /* О себе */
+  .about-grid{
+    display:grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap:50px;
+  }
+
+  .about-grid p{
+    color: var(--muted);
+    margin-bottom:16px;
+  }
+
+  .stat-row{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+  }
+
+  .stat{
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:18px;
+  }
+
+  .stat strong{
+    font-family:'Fraunces', serif;
+    font-size:26px;
+    display:block;
+    color: var(--gold);
+  }
+
+  .stat span{
+    font-size:12px;
+    color: var(--muted);
+  }
+
+  /* Услуги / навыки */
+  .skills-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+  }
+
+  .skill{
+    background: var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:26px;
+    transition: transform 0.3s ease, border-color 0.3s ease;
+  }
+
+  .skill:hover{
+    transform: translateY(-6px);
+    border-color: rgba(79,209,197,0.4);
+  }
+
+  .skill .icon{
+    width:40px; height:40px;
+    border-radius:10px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background: rgba(79,209,197,0.12);
+    color: var(--teal);
+    margin-bottom:16px;
+    font-size:18px;
+  }
+
+  .skill h3{
+    font-size:17px;
+    margin-bottom:8px;
+  }
+
+  .skill p{
+    color: var(--muted);
+    font-size:14px;
+  }
+
+  /* Отзыв */
+  .quote{
+    font-family:'Fraunces', serif;
+    font-size:24px;
+    line-height:1.5;
+    max-width:700px;
+  }
+
+  .quote span{ color: var(--gold); }
+
+  .quote-author{
+    margin-top:20px;
+    font-size:13px;
+    color: var(--muted);
+  }
+
+  /* Контакты */
+  .contact-box{
+    background: var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:44px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:24px;
+  }
+
+  .contact-box h2{ font-size:28px; margin-bottom:6px; }
+  .contact-box p{ color: var(--muted); font-size:14px; }
+
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background: var(--gold);
+    color:#12201f;
+    font-weight:600;
+    padding:13px 24px;
+    border-radius:12px;
+    font-size:14px;
+    transition: filter 0.2s ease, transform 0.15s ease;
+  }
+  .btn:hover{ filter:brightness(1.08); }
+  .btn:active{ transform: scale(0.97); }
+
+  footer{
+    text-align:center;
+    padding:30px 24px 50px;
+    color: var(--muted);
+    font-size:13px;
+  }
+
+  footer .socials{
+    display:flex;
+    gap:18px;
+    justify-content:center;
+    margin-bottom:14px;
+  }
+
+  footer .socials a{
+    width:36px; height:36px;
+    border:1px solid var(--line);
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  footer .socials a:hover{
+    border-color: var(--teal);
+    transform: translateY(-3px);
+  }
+
+  /* ---------- АДАПТИВ ---------- */
+  @media (max-width: 800px){
+    .hero{ grid-template-columns:1fr; }
+    .about-grid{ grid-template-columns:1fr; }
+    .skills-grid{ grid-template-columns:1fr; }
+    .stat-row{ grid-template-columns:1fr 1fr; }
+    nav ul{ display:none; }
+    .contact-box{ flex-direction:column; align-items:flex-start; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="glow"></div>
+<div class="noise"></div>
+
+<header>
+  <nav>
+    <div class="mark">Джо <span>Джони</span></div>
+    <ul>
+      <li><a href="#about">Обо мне</a></li>
+      <li><a href="#skills">Услуги</a></li>
+      <li><a href="#contact">Контакты</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" style="border-top:none;">
+    <div class="hero-text reveal">
+      <span class="eyebrow">Доступен для проектов</span>
+      <h1>ОЧЕНЬ УМНЫЙ и одновремено&nbsp;ОЧЕНЬ ТУПОЙ</h1>
+      <p>Я толко учусь на прогр. у меня в будуших планах сделать игры и очень большие проекты и тд я хз что писать  </p>
+      <div class="hint">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        Нажмите на карточку, чтобы увидеть контакты
+      </div>
+    </div>
+
+    <div class="card-scene reveal">
+      <div class="biz-card" id="bizCard">
+        <div class="face front">
+          <div class="top-row">
+            <div class="chip"></div>
+            <span class="flip-hint">карточка хантера </span>
+          </div>
+          <div>
+            <div class="name">Джо Джони</div>
+            <div class="role">надо жить ,')</div>
+          </div>
+        </div>
+        <div class="face back">
+          <div class="top-row">
+            <span class="flip-hint">Контакты</span>
+            <div class="chip"></div>
+          </div>
+          <div>
+            <div class="contact-line">✉ <b>joe_joni@mail.com</b></div>
+            <div class="contact-line">☎ <b>эт не надо</b></div>
+            <div class="contact-line">📍 <b>где попало</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="section-head reveal">
+      <h2>Обо мне</h2>
+      <p class="note">Восемь лет нечего не делал , был где попало и нечего не делал </p>
+    </div>
+    <div class="about-grid reveal">
+      <div>
+        <p>много чего увидел и повидал много кого и всё же я не отпустил голову было трудно итд ... я хз чо писать</p>
+        <p>ну тут то же самое , чо ешё сказать а чё скажешь норм получилос? а ешё гоу гулять сегодня </p>
+      </div>
+      <div class="stat-row">
+        <div class="stat"><strong>-27</strong><span>Проектов</span></div>
+        <div class="stat"><strong>8 лет</strong><span>без опыта</span></div>
+        <div class="stat"><strong>0</strong><span>Клиента</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="section-head reveal">
+      <h2>Чем не могу помочь</h2>
+      <p class="note">лоу кеке чебурек</p>
+    </div>
+    <div class="skills-grid reveal">
+      <div class="skill">
+        <div class="icon">◆</div>
+        <h3>ЛАПША НА УШИ</h3>
+        <p>ОЧЕНЬ хорошо могу навесить лапшу на уши , могу и тебя научить но мне кажется ты гораздо лучше этого </p>
+      </div>
+      <div class="skill">
+        <div class="icon">◇</div>
+        <h3>могу создать игры </h3>
+        <p>эх 4-5 лет прошло хааххахаха , ашалеть конечно  </p>
+      </div>
+      <div class="skill">
+        <div class="icon">●</div>
+        <h3>эуууу не буди во мне ЧИСТОГО КЫРГЫЗА</h3>
+        <p>ГОУУУУУУУУУУУУУУУУУУУ</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="quote reveal">
+      «ДЖО <span>единственный</span> ТАКОЙ ЧЕЛИК »
+      <div class="quote-author">— НАРКОША </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="contact-box reveal">
+      <div>
+        <h2>Обсудим что то ?</h2>
+        <p>Отвечаю в течение дня.</p>
+      </div>
+      <a class="btn" href="mailto:arkady.volkov@mail.com">
+        Написать письмо
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="socials">
+    <a href="#" aria-label="Telegram">TG</a>
+    <a href="#" aria-label="Behance">BE</a>
+    <a href="#" aria-label="LinkedIn">IN</a>
+  </div>
+  <div>© 2026 джо джони . не все права защищены.</div>
+</footer>
+
+<script>
+  // Переворот визитки по клику
+  const card = document.getElementById('bizCard');
+  card.addEventListener('click', ()=> card.classList.toggle('flipped'));
+
+  // Reveal-анимация при появлении в области видимости
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el=> io.observe(el));
+</script>
+
+</body>
+</html>
